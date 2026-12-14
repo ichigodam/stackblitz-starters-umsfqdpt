@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICHIGOAT | Ichigo's Gaming Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-black: #04060c;
+      --card-bg: rgba(9, 16, 34, 0.72);
+      --blue-neon: #00d2ff;
+      --blue-deep: #0055ff;
+      --text-main: #f2f7ff;
+      --text-muted: #8ea5c9;
+      --border-glow: rgba(0, 210, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      cursor: none; /* Hides default arrow on desktop for custom cursor */
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== CUSTOM GLOWING MOUSE CURSOR ===== */
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: #00d2ff;
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px #00d2ff, 0 0 24px #00d2ff;
+    }
+
+    .cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 2px solid rgba(0, 210, 255, 0.75);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 0 15px rgba(0, 102, 255, 0.4);
+    }
+
+    .cursor-ring.hovered {
+      width: 56px;
+      height: 56px;
+      background: rgba(0, 210, 255, 0.14);
+      border-color: #ffffff;
+    }
+
+    /* Restore normal touch cursor on mobile phones */
+    @media (hover: none) and (pointer: coarse) {
+      * { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+
+    /* ===== ANIMATED BLUE & BLACK BACKGROUND ===== */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background: radial-gradient(circle at 15% 20%, #071b42 0%, #04060c 55%),
+                  radial-gradient(circle at 85% 80%, #002868 0%, #04060c 60%);
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(95px);
+      z-index: -2;
+      opacity: 0.48;
+      animation: drift 10s infinite alternate ease-in-out;
+    }
+    .orb-1 { width: 400px; height: 400px; background: #0055ff; top: -100px; left: -80px; }
+    .orb-2 { width: 350px; height: 350px; background: #00d2ff; bottom: -80px; right: -60px; animation-delay: -5s; }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(0, 210, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 210, 255, 0.05) 1px, transparent 1px);
+      background-size: 42px 42px;
+      animation: gridMove 18s linear infinite;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(50px, 40px) scale(1.15); }
+    }
+    @keyframes gridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 42px 42px; }
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.1rem 6%;
+      background: rgba(4, 6, 12, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.45rem;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 16px var(--blue-neon);
+    }
+    .logo span { color: var(--blue-neon); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      transition: 0.25s;
+    }
+
+    .tab-btn:hover,
+    .tab-btn.active {
+      color: #fff;
+      background: rgba(0, 210, 255, 0.14);
+      border-color: var(--border-glow);
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.25);
+    }
+
+    /* ===== ANIMATED SLIDE SECTIONS ===== */
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 3rem 6% 5rem;
+    }
+
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+    }
+
+    .slide.active {
+      display: block;
+      animation: slideEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Staggered card entrance inside slides */
+    .slide.active .card {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: cardPop 0.5s ease forwards;
+    }
+    .slide.active .card:nth-child(1) { animation-delay: 0.08s; }
+    .slide.active .card:nth-child(2) { animation-delay: 0.16s; }
+    .slide.active .card:nth-child(3) { animation-delay: 0.24s; }
+    .slide.active .card:nth-child(4) { animation-delay: 0.32s; }
+
+    @keyframes cardPop {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3 { font-family: 'Orbitron', sans-serif; }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 0 28px rgba(0, 210, 255, 0.65);
+    }
+
+    .page-title {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      background: linear-gradient(90deg, #ffffff, #00d2ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2.2rem;
+      font-size: 1.02rem;
+    }
+
+    /* ===== CARDS & BUTTONS ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 1.75rem;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-7px);
+      border-color: var(--blue-neon);
+      box-shadow: 0 14px 34px rgba(0, 102, 255, 0.3);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--blue-neon);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      margin-bottom: 0.8rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue-neon));
+      color: #020611;
+      font-weight: 800;
+      padding: 0.7rem 1.25rem;
+      border-radius: 10px;
+      border: none;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: 0.25s;
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 28px rgba(0, 210, 255, 0.75);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--blue-neon);
+      border: 1px solid var(--blue-neon);
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: rgba(0, 210, 255, 0.16);
+      color: #fff;
+    }
+
+    .id-pill {
+      background: rgba(0, 8, 22, 0.9);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 1.05rem;
+      color: #00d2ff;
+      margin: 0.9rem 0;
+    }
+
+    .rank-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #00d2ff;
+      text-shadow: 0 0 18px rgba(0, 210, 255, 0.65);
+      margin: 0.6rem 0;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #00d2ff;
+      color: #020611;
+      font-weight: 800;
+      padding: 0.85rem 1.4rem;
+      border-radius: 12px;
+      box-shadow: 0 0 28px rgba(0, 210, 255, 0.8);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- Custom Mouse Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Animated Background -->
+  <div class="bg-canvas"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="cyber-grid"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="logo interactable" onclick="goToSlide('home')">ICHI<span>GOAT</span></div>
+    <div class="nav-tabs">
+      <button class="tab-btn active interactable" data-slide="home" onclick="goToSlide('home')">Home</button>
+      <button class="tab-btn interactable" data-slide="games" onclick="goToSlide('games')">Games</button>
+      <button class="tab-btn interactable" data-slide="ids" onclick="goToSlide('ids')">Game IDs</button>
+      <button class="tab-btn interactable" data-slide="ranks" onclick="goToSlide('ranks')">Peak Ranks</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- SLIDE 1: HOME / ABOUT ME -->
+    <section id="slide-home" class="slide active">
+      <div style="text-align:center; padding: 2rem 0;">
+        <span class="tag">ICHIGOAT.XYZ • PLAYER PROFILE</span>
+        <h1 class="hero-title">I'M <span style="color:#00d2ff;">ICHIGO</span></h1>
+        <p class="subtitle" style="margin-top:0.8rem;">Gamer • Competitive Grinder • Late-Night Squad Regular</p>
+
+        <div class="card interactable" style="max-width:720px; margin:2rem auto; text-align:left; border-left:4px solid #00d2ff;">
+          <h3 style="color:#00d2ff; margin-bottom:0.75rem;">// ABOUT ME</h3>
+          <p style="line-height:1.8; color:#dce8ff; font-size:1.05rem;">
+            Yo! I'm <strong>Ichigo</strong>, a gamer who plays competitive shooters, battle royales, sandbox games, and whatever the squad jumps on. Use the animated tabs above to check the games I play, copy my game IDs or open direct friend links to squad up, and check out my peak ranks!
+          </p>
+        </div>
+
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn interactable" onclick="goToSlide('games')">🎮 Games I Play</button>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ids')">🔗 Add My Game IDs</button>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ranks')">🏆 Peak Ranks</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: GAMES I PLAY -->
+    <section id="slide-games" class="slide">
+      <h1 class="page-title">GAMES I PLAY</h1>
+      <p class="subtitle">My main rotation and favorite titles.</p>
+
+      <div class="grid">
+        <div class="card interactable">
+          <span class="tag">FPS • COMPETITIVE</span>
+          <h3>VALORANT</h3>
+          <p style="color:var(--text-muted); margin:0.8rem 0 1.2rem;">Duelist & Initiator main. Ranked grind and late-night custom lobbies.</p>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ids')">Get Riot ID →</button>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">BATTLE ROYALE</span>
+          <h3>BGMI / PUBG</h3>
+          <p style="color:var(--text-muted); margin:0.8rem 0 1.2rem;">Aggressive hot-drops, close-range sprays, and squad rank push.</p>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ids')">Get UID →</button>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">SANDBOX / PVP</span>
+          <h3>MINECRAFT</h3>
+          <p style="color:var(--text-muted); margin:0.8rem 0 1.2rem;">BedWars, Crystal/Sword PvP, and survival SMP worlds.</p>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ids')">Get IGN →</button>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">ACTION / OPEN WORLD</span>
+          <h3>GTA V & MORE</h3>
+          <p style="color:var(--text-muted); margin:0.8rem 0 1.2rem;">Heists, racing lobbies, and story-driven anime/action games.</p>
+          <button class="btn btn-outline interactable" onclick="goToSlide('ids')">Add Me →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: INTERACTIVE GAME IDS -->
+    <section id="slide-ids" class="slide">
+      <h1 class="page-title">GAME IDS & FRIEND LINKS</h1>
+      <p class="subtitle">Click <strong>Copy ID</strong> to copy instantly, or click <strong>Open Link</strong> to add me directly.</p>
+
+      <div class="grid">
+        <div class="card interactable">
+          <span class="tag">DISCORD</span>
+          <h3>DISCORD TAG</h3>
+          <div class="id-pill">ichigoat</div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn interactable" onclick="copyTag('ichigoat', 'Discord')">📋 Copy Tag</button>
+            <a href="https://discord.com" target="_blank" class="btn btn-outline interactable">Open Discord ↗</a>
+          </div>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">RIOT GAMES</span>
+          <h3>VALORANT / RIOT ID</h3>
+          <div class="id-pill">Ichigo#GOAT</div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn interactable" onclick="copyTag('Ichigo#GOAT', 'Riot ID')">📋 Copy Riot ID</button>
+            <a href="https://tracker.gg/valorant" target="_blank" class="btn btn-outline interactable">Tracker ↗</a>
+          </div>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">STEAM</span>
+          <h3>STEAM FRIEND CODE</h3>
+          <div class="id-pill">123456789</div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn interactable" onclick="copyTag('123456789', 'Steam Code')">📋 Copy Code</button>
+            <a href="https://steamcommunity.com" target="_blank" class="btn btn-outline interactable">Steam Profile ↗</a>
+          </div>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">MOBILE</span>
+          <h3>BGMI CHARACTER ID</h3>
+          <div class="id-pill">5123456789</div>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn interactable" onclick="copyTag('5123456789', 'BGMI UID')">📋 Copy UID</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: PEAK RANKS -->
+    <section id="slide-ranks" class="slide">
+      <h1 class="page-title">PEAK RANKS</h1>
+      <p class="subtitle">Highest competitive ranks and career highlights.</p>
+
+      <div class="grid">
+        <div class="card interactable">
+          <span class="tag">VALORANT</span>
+          <div class="rank-text">ASCENDANT II</div>
+          <p style="color:var(--text-muted);">Main Agents: Jett, Reyna, Omen • Peak Act</p>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">BGMI</span>
+          <div class="rank-text">ACE DOMINATOR</div>
+          <p style="color:var(--text-muted);">Squad Mode • Top 0.5% Server Finish</p>
+        </div>
+
+        <div class="card interactable">
+          <span class="tag">CLASH ROYALE / OTHER</span>
+          <div class="rank-text">ULTIMATE CHAMPION</div>
+          <p style="color:var(--text-muted);">14-Win Streak • Season Milestone</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET SLIDE 5: SURPRISE BIRTHDAY GIFT (Open via ichigoat.xyz/#bday) -->
+    <section id="slide-bday" class="slide">
+      <div style="text-align:center; padding:2rem 0;">
+        <span class="tag">SECRET GIFT FROM ICHIGO</span>
+        <h1 class="page-title">SURPRISE BIRTHDAY DROP! 🎁</h1>
+        <p class="subtitle">Tap the glowing gift box to unlock your surprise</p>
+
+        <div id="giftBox" class="interactable" onclick="openSurprise()" style="font-size:5.5rem; display:inline-block; margin:1.5rem 0; transition:0.3s;">🎁</div>
+
+        <div id="bdayMessage" class="card" style="display:none; max-width:580px; margin:1.5rem auto;">
+          <span class="tag">HAPPY BIRTHDAY LEGEND 🎉</span>
+          <h2 style="margin:0.6rem 0;">HAPPY BIRTHDAY, BRO!</h2>
+          <p style="color:#dce8ff; line-height:1.8; margin-bottom:1.2rem;">
+            Wishing you an insane year ahead with zero lag, massive clutches, and huge W's everywhere. Thanks for being a real one!
+          </p>
+          <button class="btn interactable" onclick="fireConfetti()">🎊 Pop More Confetti</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Copied!</div>
+
+  <script>
+    // 1. Custom Mouse Cursor Logic
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = mouseX + 'px';
+      dot.style.top = mouseY + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('.interactable, button, a').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+    });
+
+    // 2. Animated Slide Switching + Secret #bday URL Support
+    function goToSlide(slideName) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById('slide-' + slideName);
+      if (target) target.classList.add('active');
+
+      const activeTab = document.querySelector(`.tab-btn[data-slide="${slideName}"]`);
+      if (activeTab) activeTab.classList.add('active');
+
+      if (slideName !== 'home') {
+        history.replaceState(null, '', '#' + slideName);
+      } else {
+        history.replaceState(null, '', window.location.pathname);
+      }
+    }
+
+    // Automatically open #bday, #games, #ids, or #ranks if shared in URL
+    window.addEventListener('load', () => {
+      const hash = window.location.hash.replace('#', '');
+      if (['home', 'games', 'ids', 'ranks', 'bday'].includes(hash)) {
+        goToSlide(hash);
+      }
+    });
+
+    // 3. Copy Game ID Toast
+    function copyTag(text, label) {
+      navigator.clipboard.writeText(text);
+      const toast = document.getElementById('toast');
+      toast.textContent = `✅ ${label} (${text}) copied!`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // 4. Birthday Gift Reveal & Confetti
+    function fireConfetti() {
+      confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 }, colors: ['#00d2ff', '#0055ff', '#ffffff'] });
+    }
+    function openSurprise() {
+      document.getElementById('giftBox').style.display = 'none';
+      document.getElementById('bdayMessage').style.display = 'block';
+      fireConfetti();
+    }
+  </script>
+</body>
+</html>
